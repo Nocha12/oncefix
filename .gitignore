@@ -1,0 +1,6 @@
+node_modules
+dist
+.env*
+*.log
+oncefix-scoped-hook.env
+oncefix-scoped-hook.log

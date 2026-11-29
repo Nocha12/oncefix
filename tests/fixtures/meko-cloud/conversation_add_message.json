@@ -1,0 +1,5 @@
+{
+  "status": 200,
+  "contentType": "text/event-stream",
+  "raw": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"_meta\":{\"fastmcp\":{\"wrap_result\":true}},\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"status\\\": \\\"accepted\\\",\\n  \\\"message_id\\\": \\\"79b3041a693a66c53ceda01fd531f8e6\\\",\\n  \\\"conversation_id\\\": \\\"b1414c2cbf27483c948342e2a2bcecad\\\"\\n}\"}],\"structuredContent\":{\"result\":\"{\\n  \\\"status\\\": \\\"accepted\\\",\\n  \\\"message_id\\\": \\\"79b3041a693a66c53ceda01fd531f8e6\\\",\\n  \\\"conversation_id\\\": \\\"b1414c2cbf27483c948342e2a2bcecad\\\"\\n}\"},\"isError\":false}}\r\n\r\n"
+}

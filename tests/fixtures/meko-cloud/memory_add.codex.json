@@ -1,0 +1,5 @@
+{
+  "status": 200,
+  "contentType": "text/event-stream",
+  "raw": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"_meta\":{\"fastmcp\":{\"wrap_result\":true}},\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"results\\\": [\\n    {\\n      \\\"id\\\": \\\"69721639-0a15-48bd-9e28-53ff2e4ce911\\\",\\n      \\\"memory\\\": \\\"[lesson] Store dates in UTC\\\\nlearned-from: codex\\\",\\n      \\\"event\\\": \\\"ADD\\\",\\n      \\\"actor_id\\\": null,\\n      \\\"role\\\": \\\"user\\\"\\n    }\\n  ]\\n}\"}],\"structuredContent\":{\"result\":\"{\\n  \\\"results\\\": [\\n    {\\n      \\\"id\\\": \\\"69721639-0a15-48bd-9e28-53ff2e4ce911\\\",\\n      \\\"memory\\\": \\\"[lesson] Store dates in UTC\\\\nlearned-from: codex\\\",\\n      \\\"event\\\": \\\"ADD\\\",\\n      \\\"actor_id\\\": null,\\n      \\\"role\\\": \\\"user\\\"\\n    }\\n  ]\\n}\"},\"isError\":false}}\r\n\r\n"
+}

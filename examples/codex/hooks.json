@@ -1,0 +1,17 @@
+{
+  "description": "oncefix: team lessons on a prompt. Goes to ~/.codex/hooks.json; the script runs only in the directories its env file lists.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh \"$HOME/.codex/hooks/oncefix-scoped-hook.sh\"",
+            "timeout": 20,
+            "statusMessage": "oncefix: team lessons"
+          }
+        ]
+      }
+    ]
+  }
+}

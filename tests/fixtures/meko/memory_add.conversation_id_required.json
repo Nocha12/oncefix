@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"detail\":\"Pass conversation_id from the stored chat (conversation_create / add_message).\",\"error\":\"conversation_id_required\"}"
+        }
+      ],
+      "structuredContent": {
+        "result": "{\"detail\":\"Pass conversation_id from the stored chat (conversation_create / add_message).\",\"error\":\"conversation_id_required\"}"
+      }
+    }
+  }
+}

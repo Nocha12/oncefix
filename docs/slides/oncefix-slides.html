@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>oncefix — ContextCon</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #10202e; }
+  section { width: 1280px; height: 720px; padding: 64px 80px; page-break-after: always; position: relative; overflow: hidden; background: #fbfaf7; }
+  section:last-child { page-break-after: auto; }
+  h1 { font-size: 64px; margin: 0 0 16px; letter-spacing: -1px; }
+  h2 { font-size: 40px; margin: 0 0 28px; letter-spacing: -0.5px; }
+  p, li { font-size: 25px; line-height: 1.45; }
+  ul { padding-left: 28px; margin: 0; }
+  li { margin-bottom: 10px; }
+  .lead { font-size: 30px; color: #34495e; max-width: 980px; }
+  .tag { position: absolute; bottom: 28px; right: 80px; font-size: 16px; color: #8a96a3; }
+  .accent { color: #c2410c; }
+  .dark { background: #0f1c28; color: #eef3f7; }
+  .dark .lead { color: #b8c7d4; }
+  code, pre { font-family: "SF Mono", Menlo, monospace; }
+  pre { background: #0f1c28; color: #dde7ef; font-size: 19px; line-height: 1.45; padding: 22px 26px; border-radius: 10px; margin: 0; white-space: pre-wrap; }
+  pre .b { color: #fca5a5; } pre .g { color: #86efac; } pre .m { color: #93c5fd; }
+  table { border-collapse: collapse; font-size: 23px; width: 100%; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid #d8dde2; }
+  th { color: #5b6b7a; font-weight: 600; font-size: 19px; text-transform: uppercase; letter-spacing: .5px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .card { background: #fff; border: 1px solid #e2e6ea; border-radius: 12px; padding: 22px 26px; }
+  .card h3 { margin: 0 0 8px; font-size: 24px; }
+  .card p { margin: 0; font-size: 20px; color: #3b4b5a; }
+  .flow { display: flex; gap: 18px; align-items: stretch; margin-top: 10px; }
+  .flow .card { flex: 1; }
+  .arrow { align-self: center; font-size: 34px; color: #c2410c; }
+  .small { font-size: 18px; color: #6b7785; }
+</style>
+</head>
+<body>
+
+<section class="dark">
+  <div style="margin-top:150px">
+    <h1>oncefix</h1>
+    <p class="lead">Correct a coding agent once.<br>Every coding agent on the team follows it.</p>
+    <p class="lead" style="margin-top:40px; font-size:22px">ContextCon: Remember Everything · Challenge 01 “One Memory, Every Coding Agent” · built on Meko</p>
+  </div>
+</section>
+
+<section>
+  <h2>The problem: corrections do not travel</h2>
+  <ul>
+    <li>Teams run <b>Claude Code, Codex and Cursor</b> side by side.</li>
+    <li>You tell one session “use pnpm, not npm”. The next agent never heard it, and the lockfile breaks again.</li>
+    <li>Pasting every rule into every agent’s instructions works, but it grows without end and every prompt pays for all of it.</li>
+    <li>Nobody can answer: <i>which correction stopped which mistake, and from which agent did we learn it?</i></li>
+  </ul>
+  <div class="tag">oncefix · the problem</div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <div class="flow">
+    <div class="card"><h3>1 · Learn</h3><p>A correction (before → after) becomes a <b>lesson</b>: rule, why, file scope, a pattern that marks the mistake. Stored as a Meko <b>memory</b>, plain text any agent can read.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>2 · Recall</h3><p>Before each prompt, a hook in Claude Code or Codex runs <b>context_search</b> and adds the lessons that may apply to this task.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>3 · Review</h3><p>Before each commit, every lesson covering the changed files is checked. A repeat is <b>blocked</b>, with the lesson and the agent it came from.</p></div>
+  </div>
+  <p style="margin-top:34px">Every review is a Meko <b>conversation turn</b> with its reasoning, plan and metadata, plus an <b>audit report artifact</b>. <code>oncefix report</code> reads them back.</p>
+  <div class="tag">oncefix · flow</div>
+</section>
+
+<section>
+  <h2>One agent’s correction stops another agent’s mistake</h2>
+<pre><span class="m">$ git diff --cached | oncefix review --agent codex</span>
+<span class="b">oncefix review: block</span>, 1 added line(s) repeat a team lesson
+- docs/setup.md:6 npm install
+  breaks "Install packages with pnpm, never npm" because npm rewrote the lockfile
+  and CI broke <span class="g">(learned from claude-code)</span>
+Trace: Meko conversation 74e5…, audit report artifact 9f1c…
+
+<span class="m">$ oncefix report --agent team-lead</span>
+oncefix report: 3 review(s), 2 blocked
+- "Format dates in UTC…"     learned from cursor,       <span class="g">saved claude-code</span>
+- "Install packages with pnpm…" learned from claude-code, <span class="g">saved codex</span></pre>
+  <p class="small" style="margin-top:14px">Live run on Meko Cloud (examples/demo/demo.sh). Ids shortened.</p>
+  <div class="tag">oncefix · decision trace</div>
+</section>
+
+<section>
+  <h2>Every part of the context</h2>
+  <table>
+    <tr><th>Meko part</th><th>What oncefix keeps there</th></tr>
+    <tr><td>Memory</td><td>Each lesson, shared by every agent in the datapack</td></tr>
+    <tr><td>Search</td><td><code>context_search</code> picks the lessons for the task in the prompt hook</td></tr>
+    <tr><td>Conversations &amp; decision traces</td><td>Each review: lessons consulted, the one that decided, the plan, metadata</td></tr>
+    <tr><td>Artifacts</td><td>A Markdown audit report per review (<code>artifact_put</code>)</td></tr>
+    <tr><td>Learning</td><td><code>oncefix gaps</code> turns Self-learning’s weak searches into lessons to write</td></tr>
+    <tr><td>Sharing</td><td><code>oncefix report</code>: which agent’s correction saved which other agent</td></tr>
+  </table>
+  <div class="tag">oncefix · use of Meko</div>
+</section>
+
+<section>
+  <h2>Before and after, with real agents</h2>
+  <p style="margin-top:-8px">6 tasks with known traps in a sample repository, real <code>claude -p</code> and <code>codex exec</code> sessions, judged by the same reviewer.</p>
+  <table>
+    <tr><th>Guidance</th><th>Runs that repeated a corrected mistake</th><th>Guidance sent</th></tr>
+    <tr><td>None</td><td>6 of 18 (Claude Code, Haiku + Sonnet)</td><td>—</td></tr>
+    <tr><td>Paste the whole rules file</td><td>0 of 18</td><td>19,242 tokens</td></tr>
+    <tr><td><b>oncefix</b></td><td><b>0 of 18</b></td><td><b>5,655 tokens (about 70% less)</b></td></tr>
+  </table>
+  <p>Agents read <b>17–32% fewer input tokens</b> in these runs; the same direction held for Codex (0 of 6 repeats with oncefix).</p>
+  <p class="small">Small sample, our own sample repository; numbers describe oncefix's way of giving guidance, not Meko's performance. Details in docs/measurement.md.</p>
+  <div class="tag">oncefix · measurement</div>
+</section>
+
+<section>
+  <h2>Built to sit in a real workflow</h2>
+  <div class="grid">
+    <div class="card"><h3>Never in the way</h3><p>The prompt hook always exits 0 and answers within a deadline; if Meko is down, the agent just works without lessons.</p></div>
+    <div class="card"><h3>Fails closed where it matters</h3><p>The pre-commit review refuses on its own faults and lets a commit through only when Meko is unreachable, with a warning.</p></div>
+    <div class="card"><h3>Lessons are plain text</h3><p>Readable by any agent or person in Meko, without oncefix. Patterns are checked against the correction before saving.</p></div>
+    <div class="card"><h3>Tested</h3><p>122 tests, replies recorded from a local Meko and Meko Cloud, hooks tried live in Claude Code, Codex and git.</p></div>
+  </div>
+  <div class="tag">oncefix · engineering</div>
+</section>
+
+<section class="dark">
+  <div style="margin-top:120px">
+    <h2 style="font-size:52px">Teach the standard once.</h2>
+    <p class="lead">Every coding agent follows it, and you can see why.</p>
+    <p class="lead" style="font-size:22px; margin-top:48px">Try it: <code>npm install &amp;&amp; npm run build</code>, set <code>ONCEFIX_DATAPACK</code>, run <code>examples/demo/demo.sh</code>.<br>Code, setup and the full measurement: the GitHub repository linked in the submission.</p>
+  </div>
+</section>
+
+</body>
+</html>

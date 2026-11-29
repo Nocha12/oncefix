@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"results\":[{\"id\":\"62544f3d-14d1-48b7-be55-e5a9a864024e\",\"memory\":\"[lesson] Store dates in UTC\\nlearned-from: codex\",\"event\":\"ADD\",\"actor_id\":null,\"role\":\"user\"}]}"
+        }
+      ],
+      "structuredContent": {
+        "result": "{\"results\":[{\"id\":\"62544f3d-14d1-48b7-be55-e5a9a864024e\",\"memory\":\"[lesson] Store dates in UTC\\nlearned-from: codex\",\"event\":\"ADD\",\"actor_id\":null,\"role\":\"user\"}]}"
+      }
+    }
+  }
+}

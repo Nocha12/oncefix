@@ -1,0 +1,25 @@
+{
+  "name": "oncefix",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Correct a coding agent once; every coding agent on the team follows it. Lessons live in a Meko datapack.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "rolldown src/main.ts --platform node --format esm --banner \"#!/usr/bin/env node\" --file dist/oncefix.mjs && chmod +x dist/oncefix.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "rolldown": "^1.2.19",
+    "typescript": "^5.6.3",
+    "vitest": "^5.1.1"
+  },
+  "bin": {
+    "oncefix": "dist/oncefix.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

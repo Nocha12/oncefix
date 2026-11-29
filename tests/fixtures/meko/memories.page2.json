@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "body": {
+    "data": {
+      "criteria": {
+        "datapack_id": "c47b375a-8465-4fba-b143-f55f637c4203",
+        "page": 2,
+        "page_size": 1
+      },
+      "memories": [
+        {
+          "id": "7a7bfb1a-0296-4584-99f8-7ce6a34f9aef",
+          "data": "[lesson] Install packages with pnpm, never npm\nwhy: npm rewrote the lockfile and CI broke\nscope: package.json, docs/**/*.md\nforbid: \\bnpm install\\b\nlearned-from: claude-code",
+          "agent_id": "claude-code",
+          "conversation_id": "3e52c120845039292eca141bf4147ed4",
+          "user_id": "00000000-0000-0000-0000-000000000000",
+          "user_name": "Local User",
+          "created_at": "2026-11-23T20:27:36.856Z",
+          "is_mine": true
+        }
+      ],
+      "top_k": 0,
+      "total": 2,
+      "page": 2,
+      "page_size": 1,
+      "total_pages": 2
+    }
+  }
+}

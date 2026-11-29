@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"detail\":\"Conversation 63dcea6dd58da3c3f675ee0f7ff87ee7 belongs to another agent, not 'cursor'. Use the agent_id that created the conversation.\",\"error\":\"agent_id_mismatch\"}"
+        }
+      ],
+      "structuredContent": {
+        "result": "{\"detail\":\"Conversation 63dcea6dd58da3c3f675ee0f7ff87ee7 belongs to another agent, not 'cursor'. Use the agent_id that created the conversation.\",\"error\":\"agent_id_mismatch\"}"
+      }
+    }
+  }
+}

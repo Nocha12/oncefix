@@ -1,0 +1,5 @@
+{
+  "status": 200,
+  "contentType": "text/event-stream",
+  "raw": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"_meta\":{\"fastmcp\":{\"wrap_result\":true}},\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"id\\\": \\\"736bab06adba1ffa4038ade541d4790a\\\",\\n  \\\"agent_id\\\": \\\"codex\\\",\\n  \\\"user_id\\\": \\\"00000000-0000-0000-0000-000000000000\\\",\\n  \\\"app_id\\\": null,\\n  \\\"run_id\\\": null,\\n  \\\"title\\\": null,\\n  \\\"metadata\\\": {},\\n  \\\"created_at\\\": \\\"2026-11-24T04:28:42.654620+00:00\\\",\\n  \\\"updated_at\\\": \\\"2026-11-24T04:28:42.654620+00:00\\\"\\n}\"}],\"structuredContent\":{\"result\":\"{\\n  \\\"id\\\": \\\"736bab06adba1ffa4038ade541d4790a\\\",\\n  \\\"agent_id\\\": \\\"codex\\\",\\n  \\\"user_id\\\": \\\"00000000-0000-0000-0000-000000000000\\\",\\n  \\\"app_id\\\": null,\\n  \\\"run_id\\\": null,\\n  \\\"title\\\": null,\\n  \\\"metadata\\\": {},\\n  \\\"created_at\\\": \\\"2026-11-24T04:28:42.654620+00:00\\\",\\n  \\\"updated_at\\\": \\\"2026-11-24T04:28:42.654620+00:00\\\"\\n}\"},\"isError\":false}}\r\n\r\n"
+}

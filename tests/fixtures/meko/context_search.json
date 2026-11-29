@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"results\":{\"knowledge_base\":[],\"memory\":[{\"id\":\"7a7bfb1a-0296-4584-99f8-7ce6a34f9aef\",\"memory\":\"[lesson] Install packages with pnpm, never npm\\nwhy: npm rewrote the lockfile and CI broke\\nscope: package.json, docs/**/*.md\\nforbid: \\\\bnpm install\\\\b\\nlearned-from: claude-code\",\"hash\":\"9c8bda2f728b7c81610cff9f22099830\",\"metadata\":{\"meko_agent_id\":\"claude-code\",\"meko_conversation_id\":\"3e52c120845039292eca141bf4147ed4\",\"meko_datapack_id\":\"c47b375a-8465-4fba-b143-f55f637c4203\",\"meko_user_id\":\"00000000-0000-0000-0000-000000000000\"},\"score\":0.5,\"raw_similarity_score\":0.5,\"created_at\":\"2026-11-23T20:27:36.856Z\",\"updated_at\":\"2026-11-23T20:27:36.856Z\",\"user_id\":\"00000000-0000-0000-0000-000000000000\",\"agent_id\":\"claude-code\",\"run_id\":\"3e52c120845039292eca141bf4147ed4\",\"role\":\"user\"}],\"conversation\":{\"hits\":[],\"thread\":[]}},\"token_savings\":{\"total_tokens\":10000,\"memory\":{\"tokens_sent\":200,\"tokens_saved\":9800},\"tokens_saved\":9800}}"
+        }
+      ],
+      "structuredContent": {
+        "result": "{\"results\":{\"knowledge_base\":[],\"memory\":[{\"id\":\"7a7bfb1a-0296-4584-99f8-7ce6a34f9aef\",\"memory\":\"[lesson] Install packages with pnpm, never npm\\nwhy: npm rewrote the lockfile and CI broke\\nscope: package.json, docs/**/*.md\\nforbid: \\\\bnpm install\\\\b\\nlearned-from: claude-code\",\"hash\":\"9c8bda2f728b7c81610cff9f22099830\",\"metadata\":{\"meko_agent_id\":\"claude-code\",\"meko_conversation_id\":\"3e52c120845039292eca141bf4147ed4\",\"meko_datapack_id\":\"c47b375a-8465-4fba-b143-f55f637c4203\",\"meko_user_id\":\"00000000-0000-0000-0000-000000000000\"},\"score\":0.5,\"raw_similarity_score\":0.5,\"created_at\":\"2026-11-23T20:27:36.856Z\",\"updated_at\":\"2026-11-23T20:27:36.856Z\",\"user_id\":\"00000000-0000-0000-0000-000000000000\",\"agent_id\":\"claude-code\",\"run_id\":\"3e52c120845039292eca141bf4147ed4\",\"role\":\"user\"}],\"conversation\":{\"hits\":[],\"thread\":[]}},\"token_savings\":{\"total_tokens\":10000,\"memory\":{\"tokens_sent\":200,\"tokens_saved\":9800},\"tokens_saved\":9800}}"
+      }
+    }
+  }
+}

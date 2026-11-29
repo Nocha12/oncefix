@@ -1,0 +1,5 @@
+{
+  "status": 200,
+  "contentType": "text/event-stream",
+  "raw": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"_meta\":{\"fastmcp\":{\"wrap_result\":true}},\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"artifact_id\\\": \\\"69b72ef4-fe6c-4c66-9ae5-1e34b7ebfd0d\\\",\\n  \\\"content_hash\\\": \\\"41dcc6c9ba45269f72cbb4b30af5a5bd4bbf04803bae96ad298eec8443b41323\\\",\\n  \\\"filename\\\": \\\"oncefix-review.md\\\",\\n  \\\"content_type\\\": \\\"text/markdown\\\",\\n  \\\"size_bytes\\\": 24,\\n  \\\"stored_in\\\": \\\"db\\\"\\n}\"}],\"structuredContent\":{\"result\":\"{\\n  \\\"artifact_id\\\": \\\"69b72ef4-fe6c-4c66-9ae5-1e34b7ebfd0d\\\",\\n  \\\"content_hash\\\": \\\"41dcc6c9ba45269f72cbb4b30af5a5bd4bbf04803bae96ad298eec8443b41323\\\",\\n  \\\"filename\\\": \\\"oncefix-review.md\\\",\\n  \\\"content_type\\\": \\\"text/markdown\\\",\\n  \\\"size_bytes\\\": 24,\\n  \\\"stored_in\\\": \\\"db\\\"\\n}\"},\"isError\":false}}\r\n\r\n"
+}

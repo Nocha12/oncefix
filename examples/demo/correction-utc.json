@@ -1,0 +1,1 @@
+{"rule":"Format dates in UTC, never the machine's local time zone","why":"receipts showed the wrong day for customers abroad","path":"src/receipt.ts","scope":["src/**/*.ts"],"forbid":["\\.toLocale(Date|Time)?String\\("],"before":"return paidAt.toLocaleDateString();","after":"return paidAt.toISOString().slice(0, 10);"}

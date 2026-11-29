@@ -1,0 +1,5 @@
+{
+  "status": 200,
+  "contentType": "text/event-stream",
+  "raw": "event: message\r\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"_meta\":{\"fastmcp\":{\"wrap_result\":true}},\"content\":[{\"type\":\"text\",\"text\":\"{\\\"error\\\": \\\"agent_id_mismatch\\\", \\\"detail\\\": \\\"Conversation b1414c2cbf27483c948342e2a2bcecad belongs to agent 'codex', not 'cursor'. Use the agent_id that created the conversation.\\\"}\"}],\"structuredContent\":{\"result\":\"{\\\"error\\\": \\\"agent_id_mismatch\\\", \\\"detail\\\": \\\"Conversation b1414c2cbf27483c948342e2a2bcecad belongs to agent 'codex', not 'cursor'. Use the agent_id that created the conversation.\\\"}\"},\"isError\":false}}\r\n\r\n"
+}

@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"agent_id\":\"meko_agent\",\"datapack_id\":\"c47b375a-8465-4fba-b143-f55f637c4203\",\"name\":\"oncefix-fixtures-1795465656848\"}"
+        }
+      ],
+      "structuredContent": {
+        "result": "{\"agent_id\":\"meko_agent\",\"datapack_id\":\"c47b375a-8465-4fba-b143-f55f637c4203\",\"name\":\"oncefix-fixtures-1795465656848\"}"
+      }
+    }
+  }
+}

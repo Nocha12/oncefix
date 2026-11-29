@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "oncefix recall --agent claude-code --hook",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

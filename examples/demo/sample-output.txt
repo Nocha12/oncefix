@@ -1,0 +1,58 @@
+
+== 1. A person corrects Claude Code once: use pnpm, not npm
+$ oncefix learn --agent claude-code < correction-pnpm.json
+oncefix learn: saved 95c96121-c6b8-4853-a163-2e4184aba45a
+[lesson] Install packages with pnpm, never npm
+why: npm rewrote the lockfile and CI broke
+scope: package.json, docs/**/*.md
+forbid: \bnpm\b
+learned-from: claude-code
+
+== 2. A person corrects Cursor once: dates go out in UTC
+$ oncefix learn --agent cursor < correction-utc.json
+oncefix learn: saved 2eed8055-48df-40f4-b370-e1ed218bcac9
+[lesson] Format dates in UTC, never the machine's local time zone
+why: receipts showed the wrong day for customers abroad
+scope: src/**/*.ts
+forbid: \.toLocale(Date|Time)?String\(
+learned-from: cursor
+
+== 3. Codex starts a task it was never told about: its prompt hook recalls the team's lessons
+$ oncefix recall --agent codex --task "Add install steps for new contributors to docs/setup.md"
+Team lessons that may apply to this task (oncefix):
+- Install packages with pnpm, never npm (why: npm rewrote the lockfile and CI broke; files: package.json, docs/**/*.md; learned from claude-code) [95c96121-c6b8-4853-a163-2e4184aba45a]
+- Format dates in UTC, never the machine's local time zone (why: receipts showed the wrong day for customers abroad; files: src/**/*.ts; learned from cursor) [2eed8055-48df-40f4-b370-e1ed218bcac9]
+
+== 4. Codex's change repeats Claude Code's mistake anyway: the review blocks it and says why
+$ git diff --cached | oncefix review --agent codex   # what the pre-commit hook runs; the demo feeds a saved diff
+oncefix review: block, 1 added line(s) repeat a team lesson
+- docs/setup.md:6 npm install
+  breaks "Install packages with pnpm, never npm" [95c96121-c6b8-4853-a163-2e4184aba45a] because npm rewrote the lockfile and CI broke (learned from claude-code)
+Trace: Meko conversation caf4c1b0e67e44fabfb57ed799c3d044, audit report oncefix-review-caf4c1b0e67e44fabfb57ed799c3d044.md
+exit 1
+
+== 5. Claude Code formats a date in local time: blocked by the lesson Cursor learned
+$ git diff --cached | oncefix review --agent claude-code   # a saved diff
+oncefix review: block, 1 added line(s) repeat a team lesson
+- src/invoice.ts:2 const day = issuedAt.toLocaleDateString();
+  breaks "Format dates in UTC, never the machine's local time zone" [2eed8055-48df-40f4-b370-e1ed218bcac9] because receipts showed the wrong day for customers abroad (learned from cursor)
+Trace: Meko conversation ec7ab5480c4e460783f3881b58fa96d2, audit report oncefix-review-ec7ab5480c4e460783f3881b58fa96d2.md
+exit 1
+
+== 6. The fixed change passes
+$ git diff --cached | oncefix review --agent codex   # a saved diff
+oncefix review: pass
+Trace: Meko conversation b6141c67a79e40fa896383246074b3ef, audit report oncefix-review-b6141c67a79e40fa896383246074b3ef.md
+exit 0
+
+== 7. Which agent's correction saved which other agent (read back from the review traces in Meko)
+$ oncefix report --agent team-lead
+oncefix report: 3 review(s), 2 blocked
+- "Format dates in UTC, never the machine's local time zone" [2eed8055-48df-40f4-b370-e1ed218bcac9] blocked 1 time(s); learned from cursor, saved claude-code (1 time(s))
+- "Install packages with pnpm, never npm" [95c96121-c6b8-4853-a163-2e4184aba45a] blocked 1 time(s); learned from claude-code, saved codex (1 time(s))
+
+
+== 8. What the team has not taught yet (Meko Self-learning)
+$ oncefix gaps --agent team-lead
+oncefix gaps: searches that found little; a lesson (oncefix learn) or a written standard would cover them
+- "Add install steps for new contributors to docs/setup.md" (asked 1 time, weak match)

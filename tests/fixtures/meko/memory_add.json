@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"results\":[{\"id\":\"7a7bfb1a-0296-4584-99f8-7ce6a34f9aef\",\"memory\":\"[lesson] Install packages with pnpm, never npm\\nwhy: npm rewrote the lockfile and CI broke\\nscope: package.json, docs/**/*.md\\nforbid: \\\\bnpm install\\\\b\\nlearned-from: claude-code\",\"event\":\"ADD\",\"actor_id\":null,\"role\":\"user\"}]}"
+        }
+      ],
+      "structuredContent": {
+        "result": "{\"results\":[{\"id\":\"7a7bfb1a-0296-4584-99f8-7ce6a34f9aef\",\"memory\":\"[lesson] Install packages with pnpm, never npm\\nwhy: npm rewrote the lockfile and CI broke\\nscope: package.json, docs/**/*.md\\nforbid: \\\\bnpm install\\\\b\\nlearned-from: claude-code\",\"event\":\"ADD\",\"actor_id\":null,\"role\":\"user\"}]}"
+      }
+    }
+  }
+}

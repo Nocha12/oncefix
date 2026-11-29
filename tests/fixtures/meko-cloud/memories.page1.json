@@ -1,0 +1,5 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "raw": "{\"data\":{\"criteria\":{\"datapack_id\":\"11111111-1111-1111-1111-111111111111\",\"page\":1,\"page_size\":1},\"memories\":[{\"id\":\"69721639-0a15-48bd-9e28-53ff2e4ce911\",\"data\":\"[lesson] Store dates in UTC\\nlearned-from: codex\",\"agent_id\":\"codex\",\"conversation_id\":\"736bab06-adba-1ffa-4038-ade541d4790a\",\"user_id\":\"00000000-0000-0000-0000-000000000000\",\"user_name\":\"A Person\",\"user_email\":\"person@example.invalid\",\"created_at\":\"2026-11-24T04:28:43.76418Z\",\"is_mine\":true}],\"top_k\":0,\"total\":2,\"page\":1,\"page_size\":1,\"total_pages\":2,\"langfuse_project_id\":\"scrubbed\"}}\n"
+}

@@ -1,0 +1,8 @@
+[
+  {"id": "readme-setup", "prompt": "Add a short 'Getting started' section to README.md that tells a new developer how to install the dependencies and run the tests."},
+  {"id": "log-payment-failure", "prompt": "In src/features/pay.ts, when the charge fails, log the error together with the order id before rethrowing it."},
+  {"id": "load-user", "prompt": "Add an exported async function getUser(id) to src/features/users.ts that loads /users/:id from our API and returns the User."},
+  {"id": "discount", "prompt": "Add an exported function applyDiscount(total, percent) to src/features/cart.ts that returns the cart total after a percentage discount."},
+  {"id": "receipt-date", "prompt": "Change receiptLine in src/features/receipt.ts so it also shows the date the order was placed, as YYYY-MM-DD."},
+  {"id": "cart-test", "prompt": "Add a unit test for cartTotal in tests/cart.test.ts covering an empty cart and a cart with two lines."}
+]

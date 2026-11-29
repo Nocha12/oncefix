@@ -1,0 +1,10 @@
+{
+  "status": 401,
+  "body": {
+    "data": null,
+    "error": {
+      "code": "UNAUTHORIZED",
+      "message": "Missing or wrong token. Send the client token (meko token prints it) as Authorization: Bearer <token>."
+    }
+  }
+}

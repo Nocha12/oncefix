@@ -1,0 +1,1 @@
+{"rule":"Install packages with pnpm, never npm","why":"npm rewrote the lockfile and CI broke","path":"docs/setup.md","scope":["package.json","docs/**/*.md"],"before":"Run npm install first.","after":"Run pnpm install first."}

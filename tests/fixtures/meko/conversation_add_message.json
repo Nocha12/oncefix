@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "body": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"status\":\"accepted\",\"message_id\":\"9c1dfd0ea93fba22a32decb012d5e354\",\"conversation_id\":\"63dcea6dd58da3c3f675ee0f7ff87ee7\"}"
+        }
+      ],
+      "structuredContent": {
+        "result": "{\"status\":\"accepted\",\"message_id\":\"9c1dfd0ea93fba22a32decb012d5e354\",\"conversation_id\":\"63dcea6dd58da3c3f675ee0f7ff87ee7\"}"
+      }
+    }
+  }
+}
