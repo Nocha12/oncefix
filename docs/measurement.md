@@ -45,6 +45,7 @@ In both conditions with guidance no repeat reached the diff, so the pre-commit r
 - The judge only sees what the 6 patterns express. A mistake written another way (for example `new Intl.DateTimeFormat` with the wrong time zone) is not counted.
 - The tables above use a local open-source Meko; a run on Meko Cloud with Codex as well is below. The two runs differ in date, setup and repetitions, so compare conditions within one table, not one table with the other; neither compares local Meko with Meko Cloud.
 - These numbers measure how oncefix gives guidance, with Meko as the same fixed part in every condition that uses it. They are not a measurement of Meko itself (speed, ranking or relevance).
+- Published for ContextCon Challenge 01 submission requirements (reporting oncefix repeat-rate outcomes, guidance size, and reported input tokens, not Meko retrieval relevance or service benchmarks).
 
 ## Meko Cloud, Claude Code and Codex (2026-11-24 13:3x)
 
