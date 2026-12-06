@@ -2,18 +2,21 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import type { ContextStore } from "./context-store";
 import { captureLesson, type Correction } from "./capture";
-import { readDiff } from "./diff";
+import type { ContextStore } from "./context-store";
+import { initAgentConfig, isInitAgent, SUPPORTED_INIT_AGENTS } from "./init";
+import { Ledger, type LessonHit } from "./ledger";
 import { formatLesson } from "./lesson";
 import { MekoError, MekoStore } from "./meko-store";
-import { Ledger, type LessonHit } from "./ledger";
+import { readDiff } from "./diff";
 import { teamReport } from "./report";
 import { Reviewer } from "./review";
 
 export interface CliIo {
   stdin: string;
   env: Record<string, string | undefined>;
+  /** Working directory used by `oncefix init` when `--dir` is omitted. */
+  cwd?: string;
   /** The store to use. Without one, the Meko datapack named in the environment. */
   store?: ContextStore;
   /** For the Meko store; the global fetch by default. */
@@ -42,9 +45,12 @@ const describeHit = ({ id, lesson }: LessonHit) => {
 class UsageError extends Error {}
 
 const USAGE = `usage:
+  oncefix init   --agent <cursor|claude-code|codex> [--dir <path>] [--force]
+                 generate project hook/rule templates for an agent (no Meko connection required)
   oncefix recall --agent <name> [--task <text>] [--hook]
                  lessons for a task (or the task on stdin, plain or a hook's JSON); --hook answers as a prompt hook
-  oncefix learn  --agent <name> [--dry-run]       save the lesson a correction teaches (JSON on stdin)
+  oncefix learn  --agent <name> [--dry-run] [--rule <text> --path <file> --before <line> --after <line> [--why <text>] [--scope <glob>]... [--forbid <regex>]...]
+                 save the lesson a correction teaches (flags take precedence over stdin; or pipe JSON on stdin)
   oncefix review --agent <name>                   check a diff on stdin; exit 1 when it repeats a lesson
   oncefix report --agent <name> [--limit <n>]     which lessons stopped which agents, from the review traces
   oncefix gaps   --agent <name>                   searches Meko's Self-learning says found little: lessons to write
@@ -78,7 +84,7 @@ function correctionFrom(stdin: string): Correction {
   try {
     parsed = JSON.parse(stdin);
   } catch {
-    throw new UsageError("learn reads a correction as JSON on stdin: {rule, why?, path, before, after, scope?, forbid?}");
+    throw new UsageError("learn reads a correction as flags (--rule --path --before --after) or JSON on stdin: {rule, why?, path, before, after, scope?, forbid?}");
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) throw new UsageError("the correction must be a JSON object");
   const input = parsed as Record<string, unknown>;
@@ -91,6 +97,43 @@ function correctionFrom(stdin: string): Correction {
     if (input[key] !== undefined && !isStringList(input[key])) throw new UsageError(`${key} must be a list of text`);
   }
   return input as unknown as Correction;
+}
+
+interface LearnFlagValues {
+  rule?: string;
+  why?: string;
+  path?: string;
+  before?: string;
+  after?: string;
+  scope?: string[];
+  forbid?: string[];
+}
+
+const hasLearnFlags = (v: LearnFlagValues) =>
+  v.rule !== undefined ||
+  v.why !== undefined ||
+  v.path !== undefined ||
+  v.before !== undefined ||
+  v.after !== undefined ||
+  (v.scope !== undefined && v.scope.length > 0) ||
+  (v.forbid !== undefined && v.forbid.length > 0);
+
+function correctionFromFlags(v: LearnFlagValues): Correction {
+  const missing = (["rule", "path", "before", "after"] as const).filter((key) => typeof v[key] !== "string" || !v[key]!.trim());
+  if (missing.length) throw new UsageError(`the correction needs ${missing.map((k) => `--${k}`).join(", ")} as text`);
+  if (v.why !== undefined && !v.why.trim()) throw new UsageError("--why must be non-empty text");
+  if (v.scope?.some((item) => !item.trim())) throw new UsageError("--scope values must be non-empty text");
+  if (v.forbid?.some((item) => !item.trim())) throw new UsageError("--forbid values must be non-empty text");
+  const correction: Correction = {
+    rule: v.rule!,
+    path: v.path!,
+    before: v.before!,
+    after: v.after!,
+  };
+  if (v.why !== undefined) correction.why = v.why.trim();
+  if (v.scope?.length) correction.scope = v.scope;
+  if (v.forbid?.length) correction.forbid = v.forbid;
+  return correction;
 }
 
 /** ONCEFIX_DATAPACK, ONCEFIX_MEKO_URL (a local Meko by default) and the token from ONCEFIX_MEKO_TOKEN or a file (Meko's client token by default). */
@@ -150,14 +193,75 @@ async function runOrExplain(argv: string[], io: CliIo, hook: boolean): Promise<C
 
 async function run(argv: string[], io: CliIo): Promise<CliResult> {
   const [command, ...rest] = argv;
-  if (!["recall", "learn", "review", "report", "gaps"].includes(command ?? "")) throw new UsageError(USAGE);
+  if (!["init", "recall", "learn", "review", "report", "gaps"].includes(command ?? "")) throw new UsageError(USAGE);
   const { values } = parseArgs({
     args: rest,
-    options: { agent: { type: "string" }, task: { type: "string" }, "dry-run": { type: "boolean" }, hook: { type: "boolean" }, limit: { type: "string" } },
+    options: {
+      agent: { type: "string" },
+      task: { type: "string" },
+      "dry-run": { type: "boolean" },
+      hook: { type: "boolean" },
+      limit: { type: "string" },
+      rule: { type: "string" },
+      why: { type: "string" },
+      path: { type: "string" },
+      before: { type: "string" },
+      after: { type: "string" },
+      scope: { type: "string", multiple: true },
+      forbid: { type: "string", multiple: true },
+      dir: { type: "string" },
+      force: { type: "boolean" },
+    },
   });
   if (values.hook && command !== "recall") throw new UsageError("--hook is for recall only");
+  if (values.task !== undefined && command !== "recall") throw new UsageError("--task is for recall only");
+  if (values["dry-run"] && command !== "learn") throw new UsageError("--dry-run is for learn only");
+  if (values.limit !== undefined && command !== "report") throw new UsageError("--limit is for report only");
+  if ((values.dir !== undefined || values.force) && command !== "init") {
+    throw new UsageError("--dir and --force are for init only");
+  }
+  if (hasLearnFlags(values) && command !== "learn") {
+    throw new UsageError("--rule, --why, --path, --before, --after, --scope, and --forbid are for learn only");
+  }
+
   const agent = (values.agent ?? io.env.ONCEFIX_AGENT ?? "").trim();
   if (!agent) throw new UsageError("name the agent with --agent or ONCEFIX_AGENT");
+
+  if (command === "init") {
+    if (!isInitAgent(agent)) {
+      throw new UsageError(`init supports --agent ${SUPPORTED_INIT_AGENTS.join(", ")} (got ${agent})`);
+    }
+    const dir = (values.dir ?? io.cwd ?? process.cwd()).trim();
+    if (!dir) throw new UsageError("--dir must be a non-empty path");
+    const init = initAgentConfig({ agent, dir, force: values.force === true });
+    if (!init.ok) {
+      if (init.reason === "conflict") {
+        return {
+          code: 1,
+          stdout: "",
+          stderr: [
+            "oncefix init: refused to overwrite existing file(s); pass --force to replace whole file(s):",
+            ...init.existing.map((file) => `- ${file}`),
+            "",
+          ].join("\n"),
+        };
+      }
+      if (init.reason === "invalid-dir") throw new UsageError(init.message);
+      return { code: 1, stdout: "", stderr: `oncefix init: ${init.message}\n` };
+    }
+    return {
+      code: 0,
+      stdout: [
+        `oncefix init: wrote ${init.agent} setup in ${init.dir}`,
+        ...init.written.map((file) => `- ${file}`),
+        "Next steps:",
+        ...init.nextSteps.map((step) => `- ${step}`),
+        "",
+      ].join("\n"),
+      stderr: "",
+    };
+  }
+
   const store = io.store ?? mekoFrom(io.env, io.fetch);
   const ledger = new Ledger(store);
 
@@ -175,7 +279,13 @@ async function run(argv: string[], io: CliIo): Promise<CliResult> {
     return { code: 0, stdout: JSON.stringify(reply) + "\n", stderr: "" };
   }
   if (command === "learn") {
-    const correction = correctionFrom(io.stdin);
+    // On the CLI (`src/main.ts`), learn flags skip reading stdin so open pipes never hang; programmatic callers
+    // passing both flags and stdin still get an explicit error rather than silently ignoring stdin.
+    const useFlags = hasLearnFlags(values);
+    if (useFlags && io.stdin.trim()) {
+      throw new UsageError("pass a correction either as flags (--rule/--path/--before/--after) or as JSON on stdin, not both");
+    }
+    const correction = useFlags ? correctionFromFlags(values) : correctionFrom(io.stdin);
     const captured = captureLesson(correction);
     if (!captured.ok) {
       const problems = captured.problems.map((p) => `- ${p.pattern}: ${p.problem}${p.line ? ` (${p.line})` : ""}`);
