@@ -1,10 +1,12 @@
-# Hooks for Claude Code and Codex
+# Hooks and rules for Claude Code, Codex, and Cursor
 
-| When | How | Claude Code | Codex |
-|---|---|---|---|
-| Before work: recall | `oncefix recall --agent <name> --hook` on UserPromptSubmit | `claude-code/settings.json` (into `.claude/settings.json`). Tried 11/24 in a real `claude -p` session: the lesson reached the model's context | `codex/oncefix-scoped-hook.sh` from the user-level `~/.codex/hooks.json`, trusted once (see below). Tried 11/24 in real `codex exec` sessions: the lessons reached the model as developer context |
-| On a correction: capture | The agent runs `oncefix learn` (no hook fires when a person corrects an agent) | `agent-instructions.md` into `CLAUDE.md` | `agent-instructions.md` into `AGENTS.md` |
-| Before commit: review | `git/pre-commit`, the same for every agent and for people | Set `ONCEFIX_AGENT=claude-code` | Set `ONCEFIX_AGENT=codex` |
+> Quick start: run `oncefix init --agent <cursor|claude-code|codex>` in your repository root to generate ready-to-use rule/hook templates safely (add `--force` to overwrite existing files).
+
+| When | How | Claude Code | Codex | Cursor |
+|---|---|---|---|---|
+| Before work: recall | `oncefix recall --agent <name> --hook` on UserPromptSubmit | `claude-code/settings.json` (into `.claude/settings.json`). Tried 11/24 in a real `claude -p` session: the lesson reached the model's context | `codex/oncefix-scoped-hook.sh` from the user-level `~/.codex/hooks.json`, trusted once (see below). Tried 11/24 in real `codex exec` sessions: the lessons reached the model as developer context | `.cursor/rules/oncefix.mdc` (`oncefix init --agent cursor`, always-applied rule instructing `oncefix recall --agent cursor`) |
+| On a correction: capture | The agent runs `oncefix learn` (no hook fires when a person corrects an agent) | `agent-instructions.md` into `CLAUDE.md` | `agent-instructions.md` into `AGENTS.md` | Included in `.cursor/rules/oncefix.mdc` |
+| Before commit: review | `git/pre-commit`, the same for every agent and for people | Set `ONCEFIX_AGENT=claude-code` | Set `ONCEFIX_AGENT=codex` | Set `ONCEFIX_AGENT=cursor` |
 
 Every hook needs `oncefix` on `PATH` (`npm run build && npm link`, or a link to `dist/oncefix.mjs`) and `ONCEFIX_DATAPACK` set to the datapack that holds the team's lessons.
 

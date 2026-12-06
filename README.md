@@ -4,7 +4,7 @@ Correct a coding agent once; every coding agent on the team follows it.
 
 Teams run Claude Code, Codex and Cursor side by side. A correction given in one session ("use pnpm, not npm") is lost to the next agent. oncefix keeps each correction as a **lesson** in a shared Meko datapack, lets any agent recall it before working, and reviews every change against it, leaving a trace of which lesson decided.
 
-Works with both local open-source Meko and **Meko Cloud** (`mcp.mekodata.ai`), shipping the `oncefix` CLI (`learn`, `recall`, `review`, `report`, `gaps`), prompt hooks tested in real Claude Code and Codex sessions, and a git pre-commit review hook (`examples/README.md`).
+Works with both local open-source Meko and **Meko Cloud** (`mcp.mekodata.ai`), shipping the `oncefix` CLI (`init`, `learn`, `recall`, `review`, `report`, `gaps`), prompt hooks tested in real Claude Code and Codex sessions, and a git pre-commit review hook (`examples/README.md`).
 
 Demo video (4 min): https://youtu.be/ryCwoPWKWL0 · Slides: [`docs/slides/oncefix-slides.pdf`](docs/slides/oncefix-slides.pdf) · Before and after numbers: [`docs/measurement.md`](docs/measurement.md)
 
@@ -40,7 +40,15 @@ learned-from: claude-code
 
 ## Use
 
-In daily use, hooks run `oncefix` automatically (UserPromptSubmit hooks call `oncefix recall --hook` on prompt submission, and the git `pre-commit` hook runs `oncefix review`; see `examples/README.md`). You can also invoke every command directly from the CLI:
+In daily use, hooks run `oncefix` automatically (UserPromptSubmit hooks call `oncefix recall --hook` on prompt submission, and the git `pre-commit` hook runs `oncefix review`; see `examples/README.md`). Bootstrap a repository for Cursor, Claude Code, or Codex in one command (`oncefix init` works offline without Meko env vars):
+
+```sh
+oncefix init --agent cursor       # writes .cursor/rules/oncefix.mdc
+oncefix init --agent claude-code  # writes .claude/settings.json + .claude/oncefix.md
+oncefix init --agent codex        # writes .codex/hooks.json + .codex/oncefix.md
+```
+
+You can also invoke every command directly from the CLI:
 
 ```sh
 npm install && npm run build      # dist/oncefix.mjs; `npm link` puts `oncefix` on PATH
@@ -51,9 +59,14 @@ git diff --cached | oncefix review --agent cursor                     # exit 1 w
 oncefix report --agent team-lead                                      # which agent's correction saved which other agent
 oncefix gaps --agent team-lead                                        # searches Meko's Self-learning says found little
 
-# Capture a correction directly (or wire into an agent hook; drop --dry-run to save):
-echo '{"rule":"Install packages with pnpm, never npm","path":"docs/setup.md","before":"Run npm install first.","after":"Run pnpm install first."}' \
-  | oncefix learn --agent claude-code --dry-run
+# Capture a correction with ergonomic CLI flags (or pipe JSON on stdin; drop --dry-run to save):
+oncefix learn --agent claude-code --dry-run \
+  --rule "Install packages with pnpm, never npm" \
+  --why "npm rewrote the lockfile and CI broke" \
+  --path docs/setup.md \
+  --before "Run npm install first." \
+  --after "Run pnpm install first." \
+  --scope "docs/**/*.md"
 ```
 
 On Meko Cloud: `ONCEFIX_MEKO_URL=https://mcp.mekodata.ai` and the API key in `ONCEFIX_MEKO_TOKEN` or a file named by `ONCEFIX_MEKO_TOKEN_FILE`.

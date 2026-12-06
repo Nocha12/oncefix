@@ -359,3 +359,110 @@ describe("oncefix recall", () => {
     expect(result.stdout).toContain("pnpm");
   });
 });
+
+describe("oncefix learn via CLI flags", () => {
+  it("saves a lesson from --rule/--why/--path/--before/--after/--scope/--forbid flags and blocks another agent's repeat", async () => {
+    const store = new InMemoryStore();
+
+    const learned = await runCli(
+      [
+        "learn",
+        "--agent",
+        "cursor",
+        "--rule",
+        "Install packages with pnpm, never npm",
+        "--why",
+        "npm rewrote the lockfile and CI broke",
+        "--path",
+        "docs/setup.md",
+        "--before",
+        "Run npm install first.",
+        "--after",
+        "Run pnpm install first.",
+        "--scope",
+        "docs/**/*.md",
+        "--scope",
+        "README.md",
+        "--forbid",
+        "\\bnpm install\\b",
+      ],
+      { stdin: "", env: {}, store },
+    );
+    const review = await runCli(["review", "--agent", "codex"], { stdin: diffAdding("Run npm install now."), env: {}, store });
+
+    expect(learned.code).toBe(0);
+    expect(learned.stdout).toContain("oncefix learn: saved mem-1");
+    expect(learned.stdout).toContain("scope: docs/**/*.md, README.md");
+    expect(learned.stdout).toContain("forbid: \\bnpm install\\b");
+    expect(review.code).toBe(1);
+    expect(review.stdout).toContain("learned from cursor");
+  });
+
+  it("supports --dry-run with CLI flags without writing to the store", async () => {
+    const store = new InMemoryStore();
+
+    const result = await runCli(
+      [
+        "learn",
+        "--agent",
+        "claude-code",
+        "--dry-run",
+        "--rule",
+        "Install packages with pnpm, never npm",
+        "--path",
+        "docs/setup.md",
+        "--before",
+        "Run npm install first.",
+        "--after",
+        "Run pnpm install first.",
+      ],
+      { stdin: "", env: {}, store },
+    );
+
+    expect(result.code).toBe(0);
+    expect(result.stdout).toContain("would save (dry run)");
+    expect((await store.memoryGetAll({ agentId: "x", page: 1, pageSize: 20 })).memories).toEqual([]);
+  });
+
+  it("rejects missing required flags, mixed flags+stdin, and learn flags on other commands", async () => {
+    const store = new InMemoryStore();
+
+    const missing = await runCli(["learn", "--agent", "cursor", "--rule", "Use pnpm"], { stdin: "", env: {}, store });
+    expect(missing.code).toBe(2);
+    expect(missing.stderr).toContain("--path");
+    expect(missing.stderr).toContain("--before");
+    expect(missing.stderr).toContain("--after");
+
+    const mixed = await runCli(
+      ["learn", "--agent", "cursor", "--rule", "Use pnpm", "--path", "a.md", "--before", "npm", "--after", "pnpm"],
+      { stdin: JSON.stringify(correction), env: {}, store },
+    );
+    expect(mixed.code).toBe(2);
+    expect(mixed.stderr).toContain("not both");
+
+    const wrongCmd = await runCli(["recall", "--agent", "cursor", "--task", "x", "--rule", "y"], { stdin: "", env: {}, store });
+    expect(wrongCmd.code).toBe(2);
+    expect(wrongCmd.stderr).toContain("learn only");
+
+    const blankWhy = await runCli(
+      ["learn", "--agent", "cursor", "--rule", "Use pnpm", "--why", "   ", "--path", "a.md", "--before", "npm", "--after", "pnpm"],
+      { stdin: "", env: {}, store },
+    );
+    expect(blankWhy.code).toBe(2);
+    expect(blankWhy.stderr).toContain("--why");
+
+    const blankScope = await runCli(
+      ["learn", "--agent", "cursor", "--rule", "Use pnpm", "--path", "a.md", "--before", "npm", "--after", "pnpm", "--scope", "  "],
+      { stdin: "", env: {}, store },
+    );
+    expect(blankScope.code).toBe(2);
+    expect(blankScope.stderr).toContain("--scope");
+
+    const blankForbid = await runCli(
+      ["learn", "--agent", "cursor", "--rule", "Use pnpm", "--path", "a.md", "--before", "npm", "--after", "pnpm", "--forbid", ""],
+      { stdin: "", env: {}, store },
+    );
+    expect(blankForbid.code).toBe(2);
+    expect(blankForbid.stderr).toContain("--forbid");
+  });
+});
